@@ -8,7 +8,8 @@ router.get("/", (req, res)=>{
         gateway: "Sentinel Gateway",
         status: "healthy",
         uptime: process.uptime(),
-        timestamp: new Date().toISOString()
+        timestamp: new Date().toISOString(),
+        requiestID: req.requestId
     });
 
 });

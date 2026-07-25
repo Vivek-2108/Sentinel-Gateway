@@ -8,11 +8,17 @@ const errorHandler = require("./middleware/errorHandler");
 
 const app = express();
 
-/* Global Middleware */
+//Imports
+const requestId = require("./middleware/requestId");
+const logger = require("./middleware/logger");
+
+/* Global Middleware (Order Matters)*/
 app.use(helmet());
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use(requestId);
+app.use(logger);
 
 /* Routes */
 app.use("/api/v1", routes);
