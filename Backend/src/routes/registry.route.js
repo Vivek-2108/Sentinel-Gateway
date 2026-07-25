@@ -1,0 +1,11 @@
+const express = require("express");
+
+const router = express.Router();
+
+const serviceRegistry = require("../registry/serviceRegistry");
+
+router.get("/", (req, res) => {
+    res.json(serviceRegistry.getAllServices());
+});
+
+module.exports = router;
