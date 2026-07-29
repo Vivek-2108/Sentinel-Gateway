@@ -26,12 +26,6 @@ module.exports = router;
 
 
 
-/*One More Improvement (Important)
-
-I would not expose router.route.js in production.
-
-It exists only for learning and testing.
-
+/*One More Improvement (Important) I would not expose router.route.js in production.It exists only for learning and testing.
 Once the proxy is implemented, you'll remove it.
-
 */

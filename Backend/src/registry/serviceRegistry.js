@@ -1,17 +1,22 @@
 class ServiceRegistry{
     constructor(){
         this.services = {
-            "user-service":{
-                name: "User Service",
-                basePath: "/users",
-                instances: [
-                    {
-                        id: "user-1",
-                        url: "http://localhost:5001",
-                        healthy: true
-                    }
-                ]
-            },
+            "user-service": {
+             name: "User Service",
+             basePath: "/users",
+             instances: [
+             {
+                id: "user-1",
+                url: "http://localhost:5001",
+                healthy: true
+             },
+             {
+                id: "user-2",
+                url: "http://localhost:5004",
+                healthy: true
+             }
+            ]
+          },
 
             "payment-service":{
                 name: "Payment Service",

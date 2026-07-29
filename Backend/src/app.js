@@ -21,7 +21,10 @@ app.use(requestId);
 app.use(logger);
 
 /* Routes */
-app.use("/api/v1", routes);
+// app.use("/api/v1", routes);
+
+const gateway = require("./middleware/gateway");
+app.use(gateway);
 
 /* 404 */
 app.use(notFound);
