@@ -3,7 +3,7 @@ const SecurityEvent = require("../database/models/securityEvent.model");
 
 async function threatDetection(req, res, next) {
     try {
-        const analysis = threatDetector.analyzeRequest(req);
+        const analysis = await threatDetector.analyzeRequest(req);
 
         req.threatScore = analysis.riskScore;
         req.threatDetails = analysis;

@@ -1,12 +1,13 @@
 const featureExtractor = require("./featureExtractor");
+const llmAnalyzer = require("./llmAnalyzer");
 
 class ThreatDetector {
-    analyzeRequest(req) {
+    async analyzeRequest(req) {
         const features = featureExtractor.extractFeatures(req);
         const reasons = [];
         let eventType = "ANOMALY";
 
-        // 1. Signature-based Evaluation
+        // 1. Signature-based Fast Pass Evaluation
         if (features.sqliScore > 30) {
             reasons.push(`SQL Injection signature detected (Score: ${features.sqliScore}%)`);
             eventType = "SQL_INJECTION";
@@ -28,17 +29,6 @@ class ThreatDetector {
             eventType = "SUSPICIOUS_BOT";
         }
 
-        // 2. Statistical ML Anomaly Evaluation (Catches Zero-Day & Obfuscated Attacks)
-        if (features.anomalyScore >= 60) {
-            reasons.push(`AI ML Model Anomaly Detected: High Entropy (${features.entropy} bits) & Obfuscated Character Density (${Math.round(features.symbolRatio * 100)}%)`);
-            if (eventType === "ANOMALY") eventType = "ANOMALY";
-        }
-
-        if (features.payloadSize > 1024 * 1024) { // > 1MB payload
-            reasons.push(`Oversized request payload anomaly (${Math.round(features.payloadSize / 1024)} KB)`);
-        }
-
-        // 3. Composite Ensemble Risk Score Calculation
         const signatureMax = Math.max(
             features.sqliScore,
             features.xssScore,
@@ -47,8 +37,33 @@ class ThreatDetector {
             features.botScore
         );
 
-        // Final Risk Score = max of signature risk and ML statistical anomaly score
-        const riskScore = Math.max(signatureMax, features.anomalyScore);
+        let riskScore = Math.max(signatureMax, features.anomalyScore);
+
+        // 2. High-Confidence Signature Fast Block (No LLM overhead needed)
+        if (signatureMax >= 75) {
+            return {
+                riskScore: signatureMax,
+                decision: "BLOCK",
+                eventType,
+                reasons,
+                features
+            };
+        }
+
+        // 3. LLM Deep Semantic Inspection for Unique / Abnormal Requests
+        const isAbnormal = riskScore >= 40 || features.anomalyScore >= 40;
+        if (isAbnormal) {
+            const llmResult = await llmAnalyzer.analyzeAbnormalRequest(req, features);
+            if (llmResult.threatDetected) {
+                riskScore = Math.max(riskScore, llmResult.riskScore || 85);
+                reasons.push(llmResult.reasoning);
+                eventType = llmResult.attackCategory || "ZERO_DAY_ANOMALY";
+            }
+        }
+
+        if (features.payloadSize > 1024 * 1024) {
+            reasons.push(`Oversized request payload anomaly (${Math.round(features.payloadSize / 1024)} KB)`);
+        }
 
         let decision = "ALLOW";
         if (riskScore >= 75) {
