@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sentinel Gateway - AI-Powered API Gateway & Security Dashboard</title>
+    <meta name="description" content="Real-time management dashboard for Sentinel Gateway: AI threat detection, dynamic load balancing, rate limiting, and observability.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="logo-icon">🛡️</div>
+                <div class="brand-text">
+                    <h2>SENTINEL</h2>
+                    <span>AI API GATEWAY</span>
+                </div>
+            </div>
+            <nav class="nav-menu">
+                <button class="nav-item active" id="nav-overview" onclick="switchTab('overview')">
+                    <span class="icon">📊</span> Overview & Metrics
+                </button>
+                <button class="nav-item" id="nav-security" onclick="switchTab('security')">
+                    <span class="icon">🤖</span> AI Threat Detection
+                </button>
+                <button class="nav-item" id="nav-services" onclick="switchTab('services')">
+                    <span class="icon">⚙️</span> Service Registry
+                </button>
+                <button class="nav-item" id="nav-apikeys" onclick="switchTab('apikeys')">
+                    <span class="icon">🔑</span> API Keys
+                </button>
+                <button class="nav-item" id="nav-logs" onclick="switchTab('logs')">
+                    <span class="icon">📝</span> Request Logs
+                </button>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="status-indicator online">
+                    <span class="dot"></span>
+                    <span class="status-text">Gateway Online</span>
+                </div>
+                <span class="port-label">Port: 3000</span>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header Bar -->
+            <header class="top-header">
+                <div class="page-title">
+                    <h1 id="header-title">System Overview</h1>
+                    <p id="header-subtitle">Real-time traffic metrics, service health, and security status.</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-secondary" id="btn-refresh" onclick="fetchDashboardData()">
+                        <span>🔄 Refresh</span>
+                    </button>
+                    <button class="btn btn-danger" id="btn-simulate" onclick="switchTab('security')">
+                        <span>⚡ Test AI Shield</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Metrics Overview Cards -->
+            <section class="metrics-grid">
+                <div class="card metric-card">
+                    <div class="metric-icon blue">⚡</div>
+                    <div class="metric-data">
+                        <span class="metric-label">Requests / Sec</span>
+                        <h3 id="stat-rps">0.00</h3>
+                        <span class="sub-text" id="stat-total-req">Total: 0</span>
+                    </div>
+                </div>
+                <div class="card metric-card">
+                    <div class="metric-icon purple">⏱️</div>
+                    <div class="metric-data">
+                        <span class="metric-label">Avg Latency</span>
+                        <h3 id="stat-latency">0 ms</h3>
+                        <span class="sub-text" id="stat-p95">P95: 0 ms</span>
+                    </div>
+                </div>
+                <div class="card metric-card">
+                    <div class="metric-icon red">🛡️</div>
+                    <div class="metric-data">
+                        <span class="metric-label">Threats Blocked</span>
+                        <h3 id="stat-threats">0</h3>
+                        <span class="sub-text" id="stat-rate-blocks">Rate Limit Blocks: 0</span>
+                    </div>
+                </div>
+                <div class="card metric-card">
+                    <div class="metric-icon green">🖥️</div>
+                    <div class="metric-data">
+                        <span class="metric-label">Healthy Services</span>
+                        <h3 id="stat-services">0 / 0</h3>
+                        <span class="sub-text" id="stat-instances">Instances: 0 / 0</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 1: OVERVIEW -->
+            <div id="tab-overview" class="tab-content active">
+                <div class="content-row">
+                    <div class="card flex-2">
+                        <div class="card-header">
+                            <h3>Traffic & Error Rate Overview</h3>
+                        </div>
+                        <div class="chart-container">
+                            <div class="bar-chart" id="traffic-bar-chart">
+                                <!-- Dynamic bars inserted via JS -->
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card flex-1">
+                        <div class="card-header">
+                            <h3>Service Health Matrix</h3>
+                        </div>
+                        <div id="overview-service-list" class="service-mini-list">
+                            <!-- Service health items -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: AI THREAT DETECTION -->
+            <div id="tab-security" class="tab-content">
+                <div class="content-row">
+                    <!-- Security Event Log -->
+                    <div class="card flex-2">
+                        <div class="card-header">
+                            <h3>Blocked Security Threats</h3>
+                            <span class="badge badge-danger" id="security-event-count">0 Events</span>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Timestamp</th>
+                                        <th>Event Type</th>
+                                        <th>Risk Score</th>
+                                        <th>Path</th>
+                                        <th>Client IP</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="security-events-body">
+                                    <tr><td colspan="6" class="text-center">No threats detected yet.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Attack Simulator -->
+                    <div class="card flex-1">
+                        <div class="card-header">
+                            <h3>⚡ AI Shield Simulator</h3>
+                        </div>
+                        <p class="card-desc">Send test payloads to verify Sentinel's real-time risk scoring and attack blocking.</p>
+                        <form id="attack-form" onsubmit="runAttackSimulation(event)">
+                            <div class="form-group">
+                                <label for="sim-attack-type">Attack Pattern</label>
+                                <select id="sim-attack-type" class="form-control">
+                                    <option value="sqli">SQL Injection (' OR 1=1 --)</option>
+                                    <option value="xss">Cross-Site Scripting (&lt;script&gt;alert(1)&lt;/script&gt;)</option>
+                                    <option value="path_traversal">Path Traversal (../../etc/passwd)</option>
+                                    <option value="command_injection">Command Injection (; cat /etc/passwd)</option>
+                                    <option value="normal">Normal Safe Request</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="sim-target-path">Target Path</label>
+                                <input type="text" id="sim-target-path" class="form-control" value="/users/profile">
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-block" id="btn-run-sim">
+                                Send Payload & Analyze
+                            </button>
+                        </form>
+                        <div id="sim-result" class="result-box hidden">
+                            <!-- Simulator result output -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: SERVICE REGISTRY -->
+            <div id="tab-services" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Registered Services & Load Balancing</h3>
+                        <button class="btn btn-primary" onclick="openAddServiceModal()">+ Add Service</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Service Name</th>
+                                    <th>Base Path</th>
+                                    <th>Auth Required</th>
+                                    <th>Rate Limit</th>
+                                    <th>LB Strategy</th>
+                                    <th>Instances</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="services-table-body">
+                                <!-- Inserted dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 4: API KEYS -->
+            <div id="tab-apikeys" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>API Keys & Gateway Access</h3>
+                        <button class="btn btn-primary" onclick="generateApiKey()">+ Generate API Key</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Key Name</th>
+                                    <th>API Key</th>
+                                    <th>Role</th>
+                                    <th>Rate Limit</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="apikeys-table-body">
+                                <!-- Inserted dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 5: REQUEST LOGS -->
+            <div id="tab-logs" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Live Request Logs</h3>
+                        <button class="btn btn-secondary" onclick="fetchRequestLogs()">🔄 Refresh Logs</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Time</th>
+                                    <th>Method</th>
+                                    <th>Path</th>
+                                    <th>Status</th>
+                                    <th>Latency</th>
+                                    <th>Service</th>
+                                    <th>Threat Score</th>
+                                    <th>Client IP</th>
+                                </tr>
+                            </thead>
+                            <tbody id="logs-table-body">
+                                <!-- Inserted dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Service Modal -->
+    <div id="add-service-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Register New Microservice</h3>
+                <button class="close-btn" onclick="closeAddServiceModal()">&times;</button>
+            </div>
+            <form onsubmit="saveNewService(event)">
+                <div class="form-group">
+                    <label>Service Key</label>
+                    <input type="text" id="new-svc-key" class="form-control" placeholder="e.g. inventory-service" required>
+                </div>
+                <div class="form-group">
+                    <label>Service Name</label>
+                    <input type="text" id="new-svc-name" class="form-control" placeholder="e.g. Inventory Service" required>
+                </div>
+                <div class="form-group">
+                    <label>Base Path</label>
+                    <input type="text" id="new-svc-path" class="form-control" placeholder="e.g. /inventory" required>
+                </div>
+                <div class="form-group">
+                    <label>Target Instance URL</label>
+                    <input type="text" id="new-svc-url" class="form-control" placeholder="http://localhost:5005" required>
+                </div>
+                <div class="form-group">
+                    <label>Auth Required</label>
+                    <select id="new-svc-auth" class="form-control">
+                        <option value="none">None</option>
+                        <option value="jwt">JWT</option>
+                        <option value="apikey">API Key</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Register Service</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
