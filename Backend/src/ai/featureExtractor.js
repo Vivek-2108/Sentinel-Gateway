@@ -2,7 +2,6 @@ class FeatureExtractor {
     extractFeatures(req) {
         const bodyStr = JSON.stringify(req.body || {});
         const queryStr = JSON.stringify(req.query || {});
-        const headersStr = JSON.stringify(req.headers || {});
         const fullContent = `${req.path} ${queryStr} ${bodyStr}`.toLowerCase();
 
         return {
@@ -17,19 +16,20 @@ class FeatureExtractor {
 
     detectSQLi(text) {
         const patterns = [
-            /(\b)(select|insert|update|delete|drop|union|truncate|alter)(\b)/i,
             /('|"|;)\s*(or|and)\s*('|"|\d|\w)/i,
-            /--/,
-            /\/\*/,
+            /union\s+(all\s+)?select/i,
+            /drop\s+table/i,
             /exec(\s|\+)+(s|x)p\w+/i,
             /benchmark\s*\(/i,
-            /sleep\s*\(\s*\d+\s*\)/i
+            /sleep\s*\(\s*\d+\s*\)/i,
+            /--/,
+            /\/\*/
         ];
         let matches = 0;
         for (const pattern of patterns) {
             if (pattern.test(text)) matches++;
         }
-        return Math.min(100, matches * 40);
+        return Math.min(100, matches * 45);
     }
 
     detectXSS(text) {
@@ -76,7 +76,7 @@ class FeatureExtractor {
     }
 
     detectBot(userAgent) {
-        if (!userAgent) return 50; // Missing UA is suspicious
+        if (!userAgent) return 0;
         const botPatterns = [/sqlmap/i, /nikto/i, /nmap/i, /masscan/i, /zgrab/i, /gobuster/i, /dirbuster/i];
         for (const pattern of botPatterns) {
             if (pattern.test(userAgent)) return 100;

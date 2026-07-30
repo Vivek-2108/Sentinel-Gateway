@@ -48,11 +48,11 @@ class RedisClient {
     async incrWithExpire(key, ttlSeconds) {
         if (this.isConnected) {
             try {
-                const multi = this.client.multi();
-                multi.incr(key);
-                multi.expire(key, ttlSeconds);
-                const results = await multi.exec();
-                return results[0][1];
+                const current = await this.client.incr(key);
+                if (current === 1) {
+                    await this.client.expire(key, ttlSeconds);
+                }
+                return current;
             } catch (err) {
                 this.isConnected = false;
             }

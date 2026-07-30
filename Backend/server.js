@@ -1,22 +1,23 @@
-require("dotenv").config();
+const env = require("./src/config/env");
 const mongoose = require("mongoose");
 const app = require("./src/app");
 const healthChecker = require("./src/health");
 const { serviceRegistry } = require("./src/router");
 
-const PORT = process.env.PORT || 3000;
+const PORT = env.PORT;
 
 async function connectDB() {
     try {
-        if (process.env.MONGO_URI) {
-            await mongoose.connect(process.env.MONGO_URI);
-            console.log(`MongoDB Connected Successfully`);
+        const mongoUri = env.MONGO_URI;
+        if (mongoUri) {
+            await mongoose.connect(mongoUri);
+            console.log(`[Database] MongoDB Connected Successfully.`);
             await serviceRegistry.loadFromDatabase();
         } else {
-            console.warn("MONGO_URI not provided. Skipping Mongo connection.");
+            console.warn("[Database] MONGO_URI not provided. Skipping Mongo connection.");
         }
     } catch (error) {
-        console.error("MongoDB Connection Error:", error.message);
+        console.error("[Database] MongoDB Connection Error:", error.message);
     }
 }
 
