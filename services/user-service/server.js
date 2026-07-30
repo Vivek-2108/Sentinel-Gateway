@@ -13,6 +13,14 @@ app.get("/", (req, res) => {
     });
 });
 
+app.get("/health", (req, res) => {
+    res.status(200).json({
+        status: "UP",
+        service: "User Service",
+        timestamp: new Date().toISOString()
+    });
+});
+
 app.get("/profile", (req, res) => {
     res.json({
         success: true,

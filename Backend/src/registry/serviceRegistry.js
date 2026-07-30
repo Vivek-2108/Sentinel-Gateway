@@ -59,6 +59,35 @@ class ServiceRegistry{
 
         return service.instances.filter(instance => instance.healthy);
     }
+
+    markHealthy(serviceName, instanceId){
+         const service = this.getService(serviceName);
+
+         if (!service) return;
+
+         const instance = service.instances.find( instance => instance.id === instanceId);
+
+         if (instance) {
+              instance.healthy = true;
+         }
+
+    }
+
+    markUnhealthy(serviceName, instanceId){
+
+        const service = this.getService(serviceName);
+
+        if (!service) return;
+
+        const instance = service.instances.find(instance => instance.id === instanceId);
+
+        if (instance){
+            instance.healthy = false;
+        }
+
+    }
+
+
 }
 
 module.exports= ServiceRegistry;

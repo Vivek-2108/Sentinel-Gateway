@@ -5,6 +5,8 @@ const helmet = require("helmet");
 const routes = require("./routes");
 const notFound = require("./middleware/notFound");
 const errorHandler = require("./middleware/errorHandler");
+const authentication = require("./auth/authMiddleware");
+const gateway = require("./middleware/gateway");
 
 const app = express();
 
@@ -19,11 +21,11 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(requestId);
 app.use(logger);
+app.use(authentication);
 
 /* Routes */
 // app.use("/api/v1", routes);
 
-const gateway = require("./middleware/gateway");
 app.use(gateway);
 
 /* 404 */

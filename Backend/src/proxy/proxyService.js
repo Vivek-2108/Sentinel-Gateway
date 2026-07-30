@@ -12,13 +12,32 @@ class ProxyService {
             },
 
             on: {
+
                 proxyReq(proxyReq, req) {
+
                     proxyReq.setHeader(
                         "X-Request-ID",
                         req.requestId
                     );
+
+                    if (req.user) {
+
+                        proxyReq.setHeader(
+                            "X-User-Id",
+                            req.user.id
+                        );
+
+                        proxyReq.setHeader(
+                            "X-User-Role",
+                            req.user.role
+                        );
+
+                    }
+
                 }
+
             }
+
         });
     }
 }
