@@ -2,6 +2,7 @@ const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
 const path = require("path");
+const fs = require("fs");
 
 const routes = require("./routes");
 const notFound = require("./middleware/notFound");
@@ -31,9 +32,11 @@ app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 app.use(requestId);
 app.use(logger);
 
-// 2. Serve Web Dashboard UI
-const frontendPath = path.join(__dirname, "../../Frontend");
-app.use("/dashboard", express.static(frontendPath));
+// 2. Serve React Web Dashboard UI
+const distPath = path.join(__dirname, "../../Frontend/dist");
+const staticPath = fs.existsSync(distPath) ? distPath : path.join(__dirname, "../../Frontend");
+app.use("/dashboard", express.static(staticPath));
+app.use("/assets", express.static(path.join(staticPath, "assets")));
 
 // 3. Metrics & Analytics Response Interceptor
 app.use(analyticsMiddleware);
