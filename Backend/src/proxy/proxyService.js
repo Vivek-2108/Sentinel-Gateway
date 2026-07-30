@@ -19,9 +19,6 @@ class ProxyService {
             },
             on: {
                 proxyReq(proxyReq, req) {
-                    // Restream parsed JSON body if consumed by express.json()
-                    fixRequestBody(proxyReq, req);
-
                     if (req.requestId) {
                         proxyReq.setHeader("X-Request-ID", req.requestId);
                     }
@@ -29,6 +26,8 @@ class ProxyService {
                         proxyReq.setHeader("X-User-Id", req.user.id || "");
                         proxyReq.setHeader("X-User-Role", req.user.role || "guest");
                     }
+                    // Restream parsed body after setting custom headers
+                    fixRequestBody(proxyReq, req);
                 }
             }
         });
