@@ -2,6 +2,7 @@ const ProxyService = require("../proxy/proxyService");
 const { routerEngine } = require("../router");
 
 const proxyService = new ProxyService();
+const loadBalancer = require("../loadBalancer");
 
 function gateway(req, res, next) {
 
@@ -11,7 +12,8 @@ function gateway(req, res, next) {
         return next();
     }
 
-    const instance = service.instances.find(instance => instance.healthy);
+    // const instance = service.instances.find(instance => instance.healthy);
+    const instance = loadBalancer.getNextInstance(service);
 
     if (!instance) {
         return res.status(503).json({
